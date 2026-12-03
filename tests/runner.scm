@@ -2,7 +2,7 @@
 !#
 ; Script to run a baksnapper test
 
-; SPDX-FileCopyrightText: 2025  Fredrik Salomonsson <plattfot@posteo.net>
+; SPDX-FileCopyrightText: 2025 Fredrik Salomonsson <plattfot@posteo.net>
 ;
 ; SPDX-License-Identifier: GPL-3.0-or-later
 

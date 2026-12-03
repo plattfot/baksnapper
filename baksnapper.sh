@@ -3,9 +3,9 @@
 # Baksnapper - Backup snapper snapshots to backup location using
 # btrfs' incremental send and receive
 
-# SPDX-FileCopyrightText: 2015-2025  Fredrik Salomonsson <plattfot@posteo.net>
-# SPDX-FileCopyrightText: 2021       Nathan Dehnel
-# SPDX-FileCopyrightText: 2025       Juergen Gleiss
+# SPDX-FileCopyrightText: 2015 Fredrik Salomonsson <plattfot@posteo.net>
+# SPDX-FileCopyrightText: 2021 Nathan Dehnel
+# SPDX-FileCopyrightText: 2025 Juergen Gleiss
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -100,8 +100,9 @@ EOF
 
 read -rd '' version <<EOF
 baksnapper (baksnapper) @VERSION@
-Copyright (C) 2015-2025  Fredrik Salomonsson
-Copyright (C) 2021       Nathan Dehnel
+Copyright (C) 2015 Fredrik Salomonsson
+Copyright (C) 2021 Nathan Dehnel
+Copyright (C) 2025 Juergen Gleiss
 License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>.
 This is free software: you are free to change and redistribute it.
 There is NO WARRANTY, to the extent permitted by law.
