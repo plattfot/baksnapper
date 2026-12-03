@@ -2,17 +2,17 @@
 
 # Baksnapperd - Daemon used by baksnapper when backup snapper snapshots
 
-# SPDX-FileCopyrightText: 2015-2024  Fredrik Salomonsson <plattfot@posteo.net>
-# SPDX-FileCopyrightText: 2021-2022  Nathan Dehnel
-# SPDX-FileCopyrightText: 2023       Juergen Gleiss
+# SPDX-FileCopyrightText: 2015 Fredrik Salomonsson <plattfot@posteo.net>
+# SPDX-FileCopyrightText: 2021 Nathan Dehnel
+# SPDX-FileCopyrightText: 2023 Juergen Gleiss
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 read -rd '' version <<EOF
 baksnapperd (baksnapper) @VERSION@
-Copyright (C) 2015-2025  Fredrik Salomonsson
-Copyright (C) 2021-2022  Nathan Dehnel
-Copyright (C) 2023       Juergen Gleiss
+Copyright (C) 2015 Fredrik Salomonsson
+Copyright (C) 2021 Nathan Dehnel
+Copyright (C) 2023 Juergen Gleiss
 License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>.
 This is free software: you are free to change and redistribute it.
 There is NO WARRANTY, to the extent permitted by law.

@@ -2,7 +2,7 @@
 !#
 ; Script to run a baksnapper test
 
-; SPDX-FileCopyrightText: 2025  Fredrik Salomonsson <plattfot@posteo.net>
+; SPDX-FileCopyrightText: 2025 Fredrik Salomonsson <plattfot@posteo.net>
 ;
 ; SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -326,10 +326,6 @@ Return the path to the modified CONFIGFILE if it is defined otherwise #f."
         (format port "SOURCE=~a~%" sender-dir))
       (when (option-ref options 'dest-config #f)
         (format port "DEST=~a~%" receiver-dir))
-      (when (option-ref options 'path-config #f)
-        (format port "PATH=~a~%" (dirname receiver-dir)))
-      (unless (option-ref options 'src-dest #f)
-        (format port "CONFIG=~a~%" (option-ref options 'config "root")))
       (close-port port)
       (call-with-input-file test-config-file
         (lambda (proc)
@@ -565,7 +561,6 @@ Options:
       --configfile PATH     PATH to config file to pass on to COMMAND.
       --src-config          Append `SOURCE=<src>` to config file.
       --dest-config         Append `DEST=<dest>` to config file.
-      --path-config         Append `PATH=<dest>` to config file.
 
 Where SN, RN and EN are name of snapshots at the respective
 location/stage.  RMN and EMN are metadata associated with a snapshot
