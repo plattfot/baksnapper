@@ -12,6 +12,13 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Unreleased entries are located in [CHANGELOG.d](./CHANGELOG.d).
 
+## [3.0.0] - 2026-12-02
+### Removed
+- `--config` option.
+- `--type` option.
+- `CONFIG` config file option.
+- `PATH` config file option.
+
 ## [2.7.0] - 2026-08-19
 ### Added
 - `--list` command.
