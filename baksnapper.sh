@@ -16,16 +16,10 @@ Usage: $0 [OPTIONS...] [--source] [ADDRESS_SRC:]SOURCE [--dest] [ADDRESS_DST:]DE
 Backup snapper snapshot from SOURCE to DEST using btrfs incremental
 send and receive. ADDRESS_SRC/_DST are specified for remote backups.
 
-Deprecated usage is to use --config NAME for the location of the
-snapper config and PATH for a directory containing snapper snapshots.
-Then control direction using --type TYPE.
-
 Options:
 
 -a, --all         Send all snapshots in the source directory.  Default
                   is to only send the last one.
-
---config NAME     Name of config. (deprecated)
 
 --source SOURCE   Source path, sets the same as positional SOURCE.
                   Useful if setting DEST in config file.
@@ -61,10 +55,6 @@ Options:
 
 --snapshot NUMBER Backup specific snapshot NUMBER, default is the last one.
 
---type TYPE       Specify either to backup snapshots to a server
-                  (push) or to backup snapshots from a server
-                  (pull). Default is to push. (deprecated)
-
 --link            Create a "latest" directory linked to the latest snapshot
 
 -v, --verbose     Verbose print out.
@@ -97,24 +87,6 @@ Pull snapshots from remote machine bar at location /.snaphosts to
 /mnt/backup/root.  Similar behavior as 1 and 3 for how snapshots are
 transfered.
 
-Deprecated examples:
-
-1)
-$0 --config root /mnt/backup
-Backup the last root snapshot to /mnt/backup, if it is the first time
-it will send the whole snapshot otherwise it will just send what have
-changed.
-
-2)
-$0 --delete 1,2,3,4 --config root /mnt/backup
-Delete the root's snapshots 1,2,3 and 4 for from /mnt/backup, will
-output a warning if a snapshot doesn't exist.
-
-3)
-$0 --config root foo:/mnt/backup
-Same as example 1 except it will send the backups to the remote
-machine named foo.
-
 Note:
 This script most likely needs root to be able to backup snapshots.
 
@@ -137,6 +109,8 @@ EOF
 
 shopt -s extglob
 
+src_root="unknown"
+dest_root="unknown"
 function cleanup {
     exec 4>&-
     rm -rf "${p_temp_dir}"
@@ -204,14 +178,6 @@ function read-config {
 
     while read -r line; do
         case $line in
-            CONFIG*=*)
-                get-value-if-not-set p_config "$line"
-                warning "CONFIG is deprecated, use SOURCE/DEST."
-            ;;
-            PATH*=*)
-                get-value-if-not-set p_dest "$line"
-                warning "PATH is deprecated, use SOURCE/DEST."
-            ;;
             (SOURCE*([[:blank:]])=*)
                 get-value-if-not-set p_src "$line"
             ;;
@@ -232,10 +198,6 @@ function read-config {
                 ;;
             LINK*=*)
                 get-bool-if-not-set p_link "$line"
-                ;;
-            TYPE*=*)
-                get-value-if-not-set p_type "$line"
-                warning "TYPE is deprecated, use SOURCE/DEST."
                 ;;
             (PRIVATE_KEY*([[:blank:]])=*)
                 get-value value "$line"
@@ -261,7 +223,6 @@ function read-config {
 
 if ! _args=$(getopt --name "baksnapper" \
              --options "adhvp" \
-             --long config: \
              --long configfile: \
              --long source: \
              --long dest: \
@@ -271,7 +232,6 @@ if ! _args=$(getopt --name "baksnapper" \
              --long src-private-key: \
              --long dest-private-key: \
              --long snapshot: \
-             --long type: \
              --long all \
              --long delete-all \
              --long clean \
@@ -313,11 +273,6 @@ case $key in
     -a|--all)
         p_all=1
         shift
-        ;;
-    --config)
-        p_config="$2"
-        warning "--config is deprecated, use position arguments SOURCE DEST."
-        shift 2
         ;;
     --configfile)
         read-config "$2"
@@ -361,11 +316,6 @@ case $key in
         p_snapshot=$2
         shift 2
         ;;
-    --type)
-        p_type=$2
-        shift 2
-        warning "--type is deprecated, use position arguments SOURCE DEST."
-        ;;
     --link)
         p_link=1
         shift
@@ -395,90 +345,11 @@ then
     p_dest=$2
 fi
 
-#### Deprecated config way of setup ############################################
-if [[ -n $p_config ]]
-then
-    if [[ $# -ge 1 ]]
-    then
-        p_dest=$1
-    fi
-
-    [[ -z $p_dest ]] && error "No path specified!"
-
-    regex='(.*?):(.*)'
-    if [[ $p_dest =~ $regex ]]
-    then
-        address="${BASH_REMATCH[1]}"
-        ssh="ssh $p_ssh_args $address"
-        dest="${BASH_REMATCH[2]}"
-    else
-        dest=$p_dest
-    fi
-
-    if [[ -n "$ssh" ]]
-    then
-        # Sanity check for ssh
-        $ssh -q test-connection || error "Unable to connect to $address"
-    fi
-
-    case ${p_type="push"} in
-        pull|PULL)
-            sender=${ssh-$p_baksnapperd}
-            receiver=$p_baksnapperd
-            ;;
-        push|PUSH)
-            sender=$p_baksnapperd
-            receiver=${ssh-$p_baksnapperd}
-            ;;
-        *)
-            error "Unknown type! $p_type"
-            ;;
-    esac
-
-    if ! receiver_version=$($receiver version)
-    then
-        receiver_version=1
-    fi
-
-    if ! sender_version=$($sender version)
-    then
-        sender_version=1
-    fi
-
-    if [[ $receiver_version -gt 4 ]]
-    then
-        error "receiver is too new, need to use version 1-4"
-    fi
-
-    if [[ $sender_version -gt 4 ]]
-    then
-        error "sender is too new, need to use version 1-4"
-    fi
-
-    # Get the subvolume to backup
-    if [[ $sender_version -ge 2 ]]
-    then
-        subvolume=$($sender get-snapper-root "$p_config")
-    else
-        if ! subvolume=$($sender list-snapper-snapshots "$p_config")
-        then
-            error "Something went wrong when fetching the snapper root from sender"
-        fi
-    fi
-
-    if [[ $sender_version -ge 4 && $($sender snapshot-type) != "snapper" ]]
-    then
-        error "config interface only supports snapper"
-    fi
-
-    if [[ $receiver_version -ge 4 && $($receiver snapshot-type) != "snapper" ]]
-    then
-        error "config interface only supports snapper"
-    fi
-
-    src_root=${subvolume:?}/.snapshots
-    dest_root="$dest/$p_config"
-elif [[ -n "$p_src" && -n "$p_dest" ]]
+sender_version=0
+receiver_version=0
+sender=""
+receiver=""
+if [[ -n "$p_src" && -n "$p_dest" ]]
 then
     # Setup the endpoint's directory and transfer command
     # 1 [out]: will store the root of the endpoint

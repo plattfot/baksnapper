@@ -519,32 +519,11 @@ foreach test_entry: [
 ]
   foreach conf: [
     {
-      'suffix': '-config',
-      'runner-args': [],
-      'baksnapper-args': ['--config', 'root'],
-      'configfile': false,
-      'suite': ['config'],
-    },
-    {
       'suffix': '-src-dest',
       'runner-args': ['--src-dest'],
       'baksnapper-args': [],
       'configfile': false,
       'suite': ['src-dest'],
-    },
-    {
-      'suffix': '-configfile',
-      'runner-args': [],
-      'baksnapper-args': [],
-      'configfile': true,
-      'suite': ['configfile'],
-    },
-    {
-      'suffix': '-configfile-path',
-      'runner-args': ['--path-config'],
-      'baksnapper-args': [],
-      'configfile': true,
-      'suite': ['configfile', 'config'],
     },
     {
       'suffix': '-configfile-src-dest',
